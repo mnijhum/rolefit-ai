@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Resume</title>
+    {# Spacing presets — keep in sync with apps/web/src/lib/resume-layout.ts #}
+    {% set spacing = (resume.settings or {}).get("spacing", "normal") %} {% if
+    spacing == "compact" %} {% set vars = {"lh": "1.25", "section_gap": "8px",
+    "entry_gap": "5px", "li_gap": "1px", "header_mb": "8px", "title_mb": "3px"}
+    %} {% elif spacing == "relaxed" %} {% set vars = {"lh": "1.45",
+    "section_gap": "14px", "entry_gap": "10px", "li_gap": "3px", "header_mb":
+    "14px", "title_mb": "6px"} %} {% else %} {% set vars = {"lh": "1.32",
+    "section_gap": "10px", "entry_gap": "7px", "li_gap": "2px", "header_mb":
+    "10px", "title_mb": "4px"} %} {% endif %}
+    <style>
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 10.5px;
+        line-height: {{ vars.lh }};
+        color: #1a1a1a;
+        background: #ffffff;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: {{ vars.header_mb }};
+      }
+      .name {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      .contact {
+        margin-top: 3px;
+        font-size: 10px;
+        color: #444444;
+      }
+      .contact span + span::before {
+        content: "  |  ";
+        color: #999999;
+      }
+      .section {
+        margin-bottom: {{ vars.section_gap }};
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        color: #222222;
+        border-bottom: 1px solid #cccccc;
+        padding-bottom: 2px;
+        margin-bottom: {{ vars.title_mb }};
+        break-after: avoid;
+      }
+      .entry {
+        margin-bottom: {{ vars.entry_gap }};
+      }
+      /* Keep the title/company lines together with at least the first bullet,
+         but let long bullet lists flow across pages instead of pushing the
+         whole entry to the next page. */
+      .entry-head-block {
+        break-inside: avoid;
+        break-after: avoid;
+      }
+      .entry-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .entry-title {
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .entry-dates {
+        font-size: 10px;
+        color: #555555;
+        white-space: nowrap;
+      }
+      .entry-sub {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10.5px;
+        color: #444444;
+      }
+      ul {
+        margin-top: 2px;
+        padding-left: 14px;
+      }
+      li {
+        margin-bottom: {{ vars.li_gap }};
+        break-inside: avoid;
+      }
+      .skill-row {
+        margin-bottom: 1px;
+      }
+      .skill-category {
+        font-weight: 700;
+      }
+      .summary,
+      .project-desc {
+        color: #333333;
+      }
+      .tech-stack {
+        font-size: 10px;
+        color: #555555;
+        font-style: italic;
+        margin-top: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    {% set header = resume.header or {} %}
+    <div class="header">
+      {% if header.full_name %}
+      <div class="name">{{ header.full_name }}</div>
+      {% endif %} {% set contacts = [header.email, header.phone,
+      header.location, header.linkedin, header.github, header.portfolio] |
+      select | list %} {% if contacts %}
+      <div class="contact">
+        {% for item in contacts %}<span>{{ item }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if resume.summary %}
+    <div class="section">
+      <div class="section-title">Summary</div>
+      <p class="summary">{{ resume.summary }}</p>
+    </div>
+    {% endif %} {% if resume.skills %}
+    <div class="section">
+      <div class="section-title">Skills</div>
+      {% for group in resume.skills %} {% if group.category or group["items"] %}
+      <div class="skill-row">
+        {% if group.category %}<span class="skill-category"
+          >{{ group.category }}:</span
+        >{% endif %} {{ (group["items"] or []) | join(", ") }}
+      </div>
+      {% endif %} {% endfor %}
+    </div>
+    {% endif %} {% if resume.experience %}
+    <div class="section">
+      <div class="section-title">Experience</div>
+      {% for job in resume.experience %}
+      <div class="entry">
+        <div class="entry-head-block">
+          <div class="entry-head">
+            <span class="entry-title">{{ job.title }}</span>
+            {% if job.start_date or job.end_date %}
+            <span class="entry-dates"
+              >{{ job.start_date }}{% if job.start_date and job.end_date %} – {%
+              endif %}{{ job.end_date }}</span
+            >
+            {% endif %}
+          </div>
+          <div class="entry-sub">
+            <span>{{ job.company }}</span>
+            {% if job.location %}<span>{{ job.location }}</span>{% endif %}
+          </div>
+        </div>
+        {% if job.bullets %}
+        <ul>
+          {% for bullet in job.bullets %}{% if bullet %}
+          <li>{{ bullet }}</li>
+          {% endif %}{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% if resume.projects %}
+    <div class="section">
+      <div class="section-title">Projects</div>
+      {% for project in resume.projects %}
+      <div class="entry">
+        <div class="entry-head-block">
+          <div class="entry-head">
+            <span class="entry-title">{{ project.name }}</span>
+          </div>
+          {% if project.description %}
+          <p class="project-desc">{{ project.description }}</p>
+          {% endif %} {% if project.tech_stack %}
+          <div class="tech-stack">{{ project.tech_stack | join(", ") }}</div>
+          {% endif %}
+        </div>
+        {% if project.bullets %}
+        <ul>
+          {% for bullet in project.bullets %}{% if bullet %}
+          <li>{{ bullet }}</li>
+          {% endif %}{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% if resume.education %}
+    <div class="section">
+      <div class="section-title">Education</div>
+      {% for school in resume.education %}
+      <div class="entry">
+        <div class="entry-head-block">
+          <div class="entry-head">
+            <span class="entry-title">{{ school.institution }}</span>
+            {% if school.start_date or school.end_date %}
+            <span class="entry-dates"
+              >{{ school.start_date }}{% if school.start_date and
+              school.end_date %} – {% endif %}{{ school.end_date }}</span
+            >
+            {% endif %}
+          </div>
+          <div class="entry-sub">
+            <span>{{ school.degree }}</span>
+            {% if school.location %}<span>{{ school.location }}</span>{% endif
+            %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% if resume.certifications %}
+    <div class="section">
+      <div class="section-title">Certifications</div>
+      <ul>
+        {% for cert in resume.certifications %}{% if cert %}
+        <li>{{ cert }}</li>
+        {% endif %}{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </body>
+</html>

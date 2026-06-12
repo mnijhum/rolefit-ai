@@ -1,0 +1,34 @@
+---
+description: Core project rules for RoleFit
+alwaysApply: true
+---
+
+# RoleFit — Project Rules
+
+RoleFit is an AI-powered resume tailoring SaaS (repo folder: `resume-tailor-ai`).
+
+- Keep code simple and production-minded.
+- Do not expose secrets. Never commit `.env` files or hardcode credentials.
+- OpenAI calls must happen only on the backend (FastAPI). Never call OpenAI from the frontend.
+- S3 credentials must stay backend only. The frontend never touches S3 directly.
+- User data must always be scoped by `user_id` later. Design queries and endpoints with this in mind.
+- Do not implement features not requested in the current step.
+- Prefer small working increments over large speculative changes.
+
+## Admin
+
+- Admin routes must never expose private resume contents by default (`extracted_text`, `parsed_json`, `resume_json`, job description text).
+- Admin actions must be audit logged via `AdminAuditLog`.
+- Admin endpoints must require the admin role before production. The dev admin helper (`get_or_create_dev_admin_user`) is temporary.
+- User-specific limits override plan defaults; null user limits mean the plan default applies.
+- Billing will be added later through Stripe — do not add billing logic before then.
+
+## UI
+
+- All UI must be polished and production-quality. Every page should feel like a real SaaS product.
+- Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled equivalents.
+- Use lucide-react for icons.
+- Use consistent spacing, typography, and responsive design across pages.
+- Cards: `rounded-2xl` with `border` and `shadow-sm`. Calm professional colors — slate-tinted neutrals with indigo as the primary brand color (see theme tokens in `globals.css`).
+- Avoid ugly placeholder UI and plain unstyled HTML pages; placeholders must still look designed.
+- Do not overuse animations.

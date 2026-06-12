@@ -1,0 +1,53 @@
+# General
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.production.example
+!**/.env.example
+!**/.env.local.example
+!**/.env.production.example
+logs
+*.log
+
+# Frontend
+apps/web/node_modules
+apps/web/.next
+apps/web/out
+apps/web/dist
+apps/web/build
+apps/web/.env.*
+apps/web/npm-debug.log*
+apps/web/yarn-debug.log*
+apps/web/yarn-error.log*
+apps/web/pnpm-debug.log*
+
+# Backend
+apps/api/venv
+apps/api/.venv
+apps/api/__pycache__
+apps/api/**/*.pyc
+apps/api/.pytest_cache
+apps/api/.mypy_cache
+apps/api/.ruff_cache
+apps/api/.env.*
+apps/api/tmp
+apps/api/logs
+
+# Docker / database
+postgres_data
+caddy_data
+caddy_config
+*.sqlite
+*.db
+
+# Editor
+.vscode
+.idea
+
+# Misc build artifacts
+dist/
+build/
+*.tsbuildinfo
+apps/web/next-env.d.ts
